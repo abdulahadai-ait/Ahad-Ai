@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+openai
+openai-agents
+python-dotenv
+ddgs
+httpx

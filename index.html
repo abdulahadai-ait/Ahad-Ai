@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050711">
+<title>Ahad AI — Beyond Intelligence</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--bg:#050711;--panel:rgba(13,18,36,.78);--line:rgba(153,180,255,.14);--muted:#8997b8;--text:#f4f7ff;--cyan:#79edff;--blue:#6b8dff;--violet:#a987ff}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:'DM Sans',sans-serif;color:var(--text);background:radial-gradient(ellipse at 48% -18%,#26376d 0,transparent 43%),radial-gradient(ellipse at 95% 90%,#27134b 0,transparent 34%),#050711;overflow:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;background-image:linear-gradient(#a8baff14 1px,transparent 1px),linear-gradient(90deg,#a8baff14 1px,transparent 1px);background-size:58px 58px;mask-image:linear-gradient(#000,transparent 88%)}
+.aurora{position:fixed;width:480px;height:480px;border-radius:50%;filter:blur(110px);opacity:.13;pointer-events:none;animation:floatGlow 17s ease-in-out infinite alternate}.aurora.one{background:#00cfff;top:-290px;left:8%}.aurora.two{background:#8b4dff;bottom:-300px;right:7%;animation-delay:-7s}@keyframes floatGlow{to{transform:translate(100px,70px) scale(1.25)}}
+.app{height:100%;max-width:1700px;margin:auto;padding:16px;display:grid;grid-template-columns:258px minmax(0,1fr);gap:15px;position:relative}
+.sidebar,.main{border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(26px);box-shadow:0 28px 90px #0006,inset 0 1px #ffffff0a;border-radius:23px;min-height:0}
+.sidebar{padding:21px 15px;display:flex;flex-direction:column;gap:20px}.brand{display:flex;align-items:center;gap:12px;padding:2px 7px 18px;border-bottom:1px solid var(--line)}.logo{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;font:700 21px 'Space Grotesk';color:#07101d;background:linear-gradient(145deg,#d7ffff,#70c9ff 48%,#9874ff);box-shadow:0 7px 28px #568dff55,inset 0 1px #fff}.brand h1{font:700 19px 'Space Grotesk';margin:0}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.4px;text-transform:uppercase;margin-top:3px}
+.newchat{border:1px solid #7adfff48;background:linear-gradient(110deg,#163d5aaa,#30204aaa);color:#eafaff;padding:13px 14px;border-radius:13px;font:600 13px 'DM Sans';cursor:pointer;text-align:left;transition:.25s}.newchat:hover{transform:translateY(-2px);border-color:#75eaff;box-shadow:0 10px 28px #1b9dff28}.newchat span{font-size:18px;margin-right:10px;vertical-align:-2px}.label{font-size:10px;color:#71809f;text-transform:uppercase;letter-spacing:1.8px;padding:0 9px;margin-bottom:-12px}.nav{padding:11px 12px;border-radius:11px;color:#b9c4df;font-size:13px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:.2s}.nav:hover,.nav.active{background:#829cff12;color:#f1f5ff}.nav.active{border:1px solid #9baeff20}.ico{width:19px;text-align:center;color:#91aaff}.history{display:flex;flex-direction:column;gap:5px}.history .nav{font-size:12px;color:#8492b0}.bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:14px}.profile{display:flex;align-items:center;gap:10px;padding:8px}.avatar-user{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#3a9dbd,#7357c9);font-weight:700}.profile b{font-size:12px}.profile small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.main{display:flex;flex-direction:column;overflow:hidden;position:relative}.top{height:67px;flex-shrink:0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px}.topleft{display:flex;align-items:center;gap:12px}.menu{display:none;background:none;border:0;color:white;font-size:22px}.top-title{font:600 14px 'Space Grotesk'}.pill{font-size:10px;color:#9ceeff;border:1px solid #5edcff38;background:#2c9dc315;padding:5px 9px;border-radius:30px}.status{font-size:11px;color:#91eac2;display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;background:#5de5a5;border-radius:50%;box-shadow:0 0 12px #5de5a5}
+.chat{flex:1;overflow-y:auto;padding:25px clamp(16px,5vw,68px);scroll-behavior:smooth}.chat::-webkit-scrollbar{width:5px}.chat::-webkit-scrollbar-thumb{background:#53638b66;border-radius:10px}
+.welcome{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 0 25px}.stage{width:300px;height:270px;position:relative;display:grid;place-items:center;margin:-5px auto 0;perspective:1000px;isolation:isolate}.halo{position:absolute;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,#3c7dff42 0,transparent 68%);filter:blur(12px);animation:haloPulse 4s ease-in-out infinite}
+.sphere{width:145px;height:145px;position:relative;border-radius:50%;transform-style:preserve-3d;animation:sphereFloat 7s ease-in-out infinite;background:radial-gradient(ellipse at 29% 21%,#fff 0 1.5%,#c9ffff 3%,#78eaff 8%,#388fff 24%,#374ac7 48%,#171d63 72%,#05091e 100%);box-shadow:inset -23px -27px 37px #02051a,inset 10px 10px 22px #ffffffa6,0 0 22px #63eaffb0,0 0 65px #557aff88,0 0 115px #735cff55}
+.sphere:before{content:"";position:absolute;inset:8px 18px 78px 18px;border-radius:50%;background:linear-gradient(145deg,#ffffffd9,#ffffff08 75%);filter:blur(5px);transform:rotate(-26deg)}.sphere:after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(120deg,transparent 0 9px,#b7ffff17 10px 11px,transparent 12px 20px);mix-blend-mode:screen;mask-image:radial-gradient(circle at 40% 35%,#000,transparent 76%)}
+.ring{position:absolute;width:245px;height:88px;border:1px solid #83eeffad;border-radius:50%;transform:rotate(-25deg) rotateX(67deg);box-shadow:0 0 14px #4edfff66,inset 0 0 14px #5c8cff33;animation:ringSpin 13s linear infinite}.ring.r2{width:218px;height:122px;transform:rotate(58deg) rotateX(70deg);border-color:#b69aff9c;animation-duration:17s;animation-direction:reverse}.ring.r3{width:180px;height:170px;transform:rotate(90deg) rotateX(74deg);border-color:#68cfff66;animation-duration:23s}.ring:after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;top:7px;left:30%;background:#c6ffff;box-shadow:0 0 13px 4px #66eaff}.spark{position:absolute;width:5px;height:5px;border-radius:50%;background:#c5faff;box-shadow:0 0 15px 4px #64dfff;animation:sparkle 3s ease-in-out infinite}.spark.s1{top:34px;left:53px}.spark.s2{right:38px;top:84px;animation-delay:-1s}.spark.s3{bottom:39px;left:82px;animation-delay:-2s}
+@keyframes sphereFloat{0%,100%{transform:translateY(0) rotateY(-13deg) rotateX(7deg)}50%{transform:translateY(-13px) rotateY(13deg) rotateX(-6deg)}}@keyframes ringSpin{to{rotate:360deg}}@keyframes haloPulse{50%{opacity:.55;transform:scale(1.18)}}@keyframes sparkle{50%{opacity:.25;transform:scale(.6)}}
+.eyebrow{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#8deaff;margin:0 0 12px}.welcome h2{font:600 clamp(30px,4vw,46px) 'Space Grotesk';margin:0;letter-spacing:-1.8px}.welcome h2 em{font-style:normal;background:linear-gradient(90deg,#a6f4ff,#8b9cff 55%,#d3a2ff);background-clip:text;-webkit-background-clip:text;color:transparent}.welcome p{max-width:520px;color:#99a7c6;line-height:1.7;font-size:13px;margin:13px 0 24px}.suggestions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(720px,100%)}.suggestion{background:linear-gradient(145deg,#ffffff0b,#ffffff03);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;color:#dce6ff;cursor:pointer;transition:.25s;min-height:86px}.suggestion:hover{transform:translateY(-4px);border-color:#6ee7ff66;background:#4ccfff0c;box-shadow:0 12px 28px #0003}.suggestion strong{display:block;font-size:12px;margin:7px 0 4px}.suggestion small{font-size:10px;color:#8e9ab8}.sicon{font-size:17px}
+.message{display:flex;gap:12px;max-width:min(850px,94%);margin:0 auto 20px;animation:appear .3s ease}.message.user{flex-direction:row-reverse}.msgavatar{width:34px;height:34px;flex-shrink:0;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#8cecff,#686bff);color:#081022;font:700 13px 'Space Grotesk'}.user .msgavatar{background:linear-gradient(145deg,#a58aff,#5579df);color:white}.bubble{padding:13px 16px;border:1px solid var(--line);background:linear-gradient(145deg,#1a2442e8,#11182ee8);border-radius:5px 17px 17px 17px;color:#e6ebfa;font-size:13px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 10px 25px #0002}.user .bubble{background:linear-gradient(135deg,#284a79,#4a4286);border-color:#9cb6ff30;border-radius:17px 5px 17px 17px}.bubble a{color:#8ceaff;text-decoration:underline;text-underline-offset:3px}.bubble pre{white-space:pre;overflow:auto;max-width:100%;background:#080d1d;border:1px solid #8caaff20;padding:14px;border-radius:11px;margin:10px 0}.bubble pre code{font:12px/1.65 Consolas,Monaco,monospace;color:#d9e8ff}.bubble code{font: .92em Consolas,Monaco,monospace;background:#080d1d;border:1px solid #8caaff22;padding:2px 5px;border-radius:5px;color:#a9eaff}.bubble h1,.bubble h2,.bubble h3{font-family:'Space Grotesk';line-height:1.3;color:#f4f7ff;margin:17px 0 8px}.bubble h1{font-size:21px}.bubble h2{font-size:18px}.bubble h3{font-size:15px}.bubble p{margin:8px 0}.bubble ul,.bubble ol{padding-left:23px;margin:8px 0}.bubble li{padding:2px 0}.bubble blockquote{margin:10px 0;padding:8px 13px;border-left:3px solid #79edff;background:#79edff0b;color:#b9c8e8;border-radius:0 8px 8px 0}.bubble hr{border:0;border-top:1px solid var(--line);margin:14px 0}.bubble table{border-collapse:collapse;width:100%;margin:10px 0;font-size:12px;display:block;overflow-x:auto}.bubble th,.bubble td{border:1px solid #8199d544;padding:8px 10px;text-align:left;min-width:90px}.bubble th{background:#79edff12;color:#c9f6ff}.bubble strong{color:#fff}
+.generated-image-wrap{margin-top:12px;max-width:100%}
+.generated-image{display:block;width:min(100%,620px);height:auto;border-radius:13px;border:1px solid #8caaff35;box-shadow:0 12px 32px #0005}
+.image-download{display:inline-flex;margin-top:8px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;color:#a9eaff;text-decoration:none;font-size:11px;background:#ffffff08}
+.image-download:hover{border-color:#79edff99;color:#fff}
+.tools{display:flex;gap:8px;margin-top:7px}.toolbtn{border:1px solid var(--line);background:#ffffff08;color:#94a5c8;border-radius:8px;padding:5px 8px;font-size:10px;cursor:pointer}.toolbtn:hover{color:white;border-color:#6ee7ff66}.typing{display:flex;gap:5px;padding:17px}.typing span{width:6px;height:6px;border-radius:50%;background:#7ceaff;animation:bounce 1s infinite}.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}@keyframes bounce{50%{transform:translateY(-6px);opacity:.5}}@keyframes appear{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.composer-wrap{padding:12px clamp(15px,5vw,68px) 17px;background:linear-gradient(0deg,#0b1020f5,#0b1020b8);border-top:1px solid var(--line)}.composer{max-width:860px;margin:auto;border:1px solid #8199d544;background:linear-gradient(145deg,#18213b,#11182b);border-radius:18px;padding:8px 9px 8px 17px;display:flex;align-items:flex-end;gap:10px;box-shadow:0 12px 40px #0004,inset 0 1px #ffffff0a;transition:.2s}.composer:focus-within{border-color:#70e5ff88;box-shadow:0 0 0 3px #59cfff0c,0 12px 40px #0005}.voice-btn{width:42px;height:42px;flex-shrink:0;border:1px solid var(--line);border-radius:13px;background:#ffffff08;color:#a9c6ee;font-size:17px;cursor:pointer;transition:.2s}.voice-btn:hover,.voice-btn.active{color:#fff;border-color:#79edff99;background:#38c9ef22;box-shadow:0 0 18px #4edfff22}.voice-btn:disabled{opacity:.45;cursor:not-allowed}.voice-status{max-width:860px;margin:7px auto 0;color:#8deaff;font-size:10px;min-height:13px;text-align:left;padding-left:4px}.composer textarea{flex:1;resize:none;max-height:130px;min-height:42px;background:none;border:0;outline:0;color:white;font:13px 'DM Sans';padding:12px 0}.composer textarea::placeholder{color:#8190b0}.send{width:43px;height:43px;border:0;border-radius:13px;color:#061020;font-size:18px;font-weight:bold;cursor:pointer;background:linear-gradient(140deg,#a4f7ff,#7896ff 65%,#bd8aff);box-shadow:0 5px 18px #64cfff35;transition:.2s}.send:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 8px 24px #64cfff55}.send:disabled{opacity:.45;cursor:not-allowed;transform:none}.hint{text-align:center;color:#687797;font-size:10px;margin:10px 0 0}
+
+.profile{position:relative;border:1px solid transparent;border-radius:14px;transition:.2s;cursor:pointer;min-width:0}
+.profile:hover{background:#829cff12;border-color:#9baeff25}
+.profile-edit{margin-left:auto;opacity:.0;border:1px solid var(--line);background:#ffffff0b;color:#b9c8e8;border-radius:8px;width:28px;height:28px;cursor:pointer;transition:.2s;flex-shrink:0}
+.profile:hover .profile-edit,.profile:focus-within .profile-edit{opacity:1}
+.avatar-user{overflow:hidden;flex-shrink:0;position:relative}
+.avatar-user img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.profile-copy{min-width:0;overflow:hidden}
+.profile-copy b,.profile-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-dialog{width:min(420px,calc(100vw - 32px));padding:0;border:1px solid #8199d555;border-radius:20px;color:var(--text);background:linear-gradient(145deg,#151e38,#0b1020);box-shadow:0 25px 90px #000b}
+.profile-dialog::backdrop{background:#02040bd1;backdrop-filter:blur(7px)}
+.profile-dialog-inner{padding:22px}
+.profile-dialog h2{font:600 20px 'Space Grotesk';margin:0 0 5px}
+.profile-dialog p{font-size:12px;color:var(--muted);margin:0 0 19px;line-height:1.6}
+.profile-preview{display:flex;justify-content:center;margin:8px 0 18px}
+.profile-preview .avatar-user{width:82px;height:82px;font-size:27px;box-shadow:0 0 30px #6b8dff35}
+.profile-field{display:block;margin:13px 0}
+.profile-field span{display:block;font-size:11px;color:#aab8d8;margin-bottom:7px}
+.profile-field input{width:100%;height:43px;border-radius:10px;border:1px solid var(--line);background:#080e20;color:white;padding:0 12px;outline:none;font:13px 'DM Sans'}
+.profile-field input:focus{border-color:#70e5ff99;box-shadow:0 0 0 3px #59cfff12}
+.photo-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.photo-btn,.profile-cancel,.profile-save{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:600 11px 'DM Sans';cursor:pointer;color:#dce6ff;background:#ffffff0a}
+.photo-btn:hover,.profile-cancel:hover{background:#ffffff15}
+.profile-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.profile-save{color:#07101d;border:0;background:linear-gradient(135deg,#a4f7ff,#7896ff 65%,#bd8aff);padding:10px 17px}
+.profile-save:hover{filter:brightness(1.08)}
+@media(max-width:850px){.profile-edit{opacity:1}}
+
+@media(max-width:850px){.app{grid-template-columns:1fr;padding:8px}.sidebar{display:none}.main{border-radius:18px}.menu{display:block}.top{padding:0 16px}.chat{padding:20px 14px}.suggestions{grid-template-columns:1fr;max-width:430px}.suggestion{min-height:65px}.stage{transform:scale(.84);margin:-18px auto -10px}}
+@media(max-width:480px){.top{height:58px}.pill{display:none}.welcome h2{font-size:29px}.welcome p{font-size:12px}.message{max-width:100%}.composer-wrap{padding:10px 10px 13px}.hint{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="aurora one"></div><div class="aurora two"></div>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">A</div><div><h1>Ahad AI</h1><small>Beyond intelligence</small></div></div>
+  <button class="newchat" id="newChat"><span>＋</span> New conversation</button>
+  <div class="label">Workspace</div>
+  <div class="nav active"><span class="ico">✧</span> AI Assistant</div>
+  <div class="nav"><span class="ico">⌕</span> Web research</div>
+  <div class="nav"><span class="ico">⌘</span> Code helper</div>
+  <div class="label">Recent chats</div>
+  <div class="history" id="history"><div class="nav">◷ &nbsp; Welcome to Ahad AI</div></div>
+  <div class="bottom">
+    <div class="profile" id="profileCard" role="button" tabindex="0" aria-label="Edit profile">
+      <div class="avatar-user" id="profileAvatar">A</div>
+      <div class="profile-copy"><b id="profileName">Ahad AI</b><small id="profileSubtitle">Personal AI assistant</small></div>
+      <button class="profile-edit" id="editProfileBtn" type="button" aria-label="Edit profile" title="Edit profile">✎</button>
+    </div>
+  </div>
+</aside>
+<main class="main">
+  <header class="top"><div class="topleft"><button class="menu" id="menuBtn" aria-label="Menu">☰</button><div class="top-title">AI Workspace</div><span class="pill">✦ GROQ POWERED</span></div><div class="status"><span class="dot"></span> Systems operational</div></header>
+  <section class="chat" id="chat">
+    <div class="welcome" id="welcome">
+      <div class="stage" aria-label="Animated 3D AI energy sphere">
+        <div class="halo"></div><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div>
+        <div class="sphere"></div><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i>
+      </div>
+      <div class="eyebrow">Your intelligent companion</div>
+      <h2>Ideas become <em>reality.</em></h2>
+      <p>Think bigger, explore deeper, and turn questions into possibilities. Ask Ahad AI anything — from research and code to everyday ideas.</p>
+      <div class="suggestions">
+        <button class="suggestion" data-prompt="Explain a fascinating scientific discovery"><span class="sicon">✧</span><strong>Explore an idea</strong><small>Discover something fascinating</small></button>
+        <button class="suggestion" data-prompt="Help me build a Python project"><span class="sicon">⌘</span><strong>Build with code</strong><small>Plan, write and debug</small></button>
+        <button class="suggestion" data-prompt="Find the latest important news in Pakistan"><span class="sicon">◉</span><strong>Research the web</strong><small>Find recent information</small></button>
+      </div>
+    </div>
+  </section>
+  <footer class="composer-wrap">
+    <div class="composer"><textarea id="messageInput" rows="1" placeholder="Message Ahad AI..."></textarea><button class="voice-btn" id="micBtn" type="button" aria-label="Start voice input" title="Speak to Ahad AI">🎙</button><button class="voice-btn" id="voiceToggle" type="button" aria-label="Toggle voice replies" title="Turn voice replies on or off">🔇</button><button class="send" id="sendBtn" aria-label="Send message">➤</button></div>
+    <div class="voice-status" id="voiceStatus" aria-live="polite"></div>
+    <div class="hint">Ahad AI can make mistakes. Verify important information. · Enter to send, Shift + Enter for a new line</div>
+  </footer>
+</main>
+</div>
+<dialog class="profile-dialog" id="profileDialog">
+  <form class="profile-dialog-inner" id="profileForm">
+    <h2>Edit profile</h2>
+    <p>Apna display name, profile photo aur description customize karo.</p>
+    <div class="profile-preview"><div class="avatar-user" id="profilePreview">A</div></div>
+    <div class="photo-actions">
+      <label class="photo-btn" for="profilePhotoInput">↑ Upload photo</label>
+      <input id="profilePhotoInput" type="file" accept="image/*" hidden>
+      <button class="photo-btn" id="removePhotoBtn" type="button">Remove photo</button>
+    </div>
+    <label class="profile-field"><span>Profile name</span><input id="profileNameInput" type="text" maxlength="40" placeholder="Your name" required></label>
+    <label class="profile-field"><span>Description</span><input id="profileSubtitleInput" type="text" maxlength="70" placeholder="Personal AI assistant"></label>
+    <div class="profile-actions">
+      <button class="profile-cancel" id="cancelProfileBtn" type="button">Cancel</button>
+      <button class="profile-save" type="submit">Save changes</button>
+    </div>
+  </form>
+</dialog>
+<script>
+const chat=document.getElementById('chat'),input=document.getElementById('messageInput'),sendBtn=document.getElementById('sendBtn'),welcome=document.getElementById('welcome');
+const micBtn=document.getElementById('micBtn'),voiceToggle=document.getElementById('voiceToggle'),voiceStatus=document.getElementById('voiceStatus');
+let busy=false, voiceRepliesEnabled=false, recognition=null, listening=false;
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){
+  recognition=new SpeechRecognition();recognition.continuous=false;recognition.interimResults=true;recognition.lang=(navigator.language||'en-US');
+  recognition.onstart=()=>{listening=true;micBtn.classList.add('active');micBtn.textContent='⏹';voiceStatus.textContent='Listening... Ab bolna shuru karein.';};
+  recognition.onresult=e=>{let finalText='';let interim='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;else interim+=e.results[i][0].transcript;}if(finalText){input.value=(input.value+' '+finalText).trim();input.dispatchEvent(new Event('input'));voiceStatus.textContent='Voice text ready — send button dabayein.';}else voiceStatus.textContent=interim||'Listening...';};
+  recognition.onerror=e=>{voiceStatus.textContent=e.error==='not-allowed'?'Microphone permission allow karein.':'Voice input error: '+e.error;};
+  recognition.onend=()=>{listening=false;micBtn.classList.remove('active');micBtn.textContent='🎙';};
+}else{micBtn.disabled=true;micBtn.title='Voice input is not supported in this browser';voiceStatus.textContent='Voice input ke liye Chrome ya Edge use karein.';}
+micBtn.addEventListener('click',()=>{if(!recognition)return;if(listening){recognition.stop();return;}try{recognition.start();}catch(e){voiceStatus.textContent='Microphone start nahi ho saka. Dobara try karein.';}});
+voiceToggle.addEventListener('click',()=>{voiceRepliesEnabled=!voiceRepliesEnabled;voiceToggle.textContent=voiceRepliesEnabled?'🔊':'🔇';voiceToggle.classList.toggle('active',voiceRepliesEnabled);voiceToggle.title=voiceRepliesEnabled?'Voice replies on — click to turn off':'Voice replies off — click to turn on';voiceStatus.textContent=voiceRepliesEnabled?'Voice replies on. Ahad AI ke jawab sun sakte hain.':'Voice replies off.';if(!voiceRepliesEnabled&&'speechSynthesis'in window)window.speechSynthesis.cancel();});
+function speakReply(text){if(!('speechSynthesis'in window)){voiceStatus.textContent='Speech output is not supported in this browser.';return;}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(String(text));utterance.lang=/[\u0600-\u06FF]/.test(text)?'ur-PK':(navigator.language||'en-US');utterance.rate=1;utterance.pitch=1;utterance.onstart=()=>voiceStatus.textContent='Ahad AI bol raha hai...';utterance.onend=()=>voiceStatus.textContent='';utterance.onerror=()=>voiceStatus.textContent='Voice playback nahi ho saka.';window.speechSynthesis.speak(utterance);}
+
+// Editable profile: saved locally in this browser.
+const profileDefaults={name:'Ahad AI',subtitle:'Personal AI assistant',photo:''};
+let profileData={...profileDefaults};
+try{
+  const saved=JSON.parse(localStorage.getItem('ahadAIProfile')||'null');
+  if(saved&&typeof saved==='object') profileData={...profileDefaults,...saved};
+}catch(e){console.warn('Could not load saved profile.',e);}
+const profileAvatar=document.getElementById('profileAvatar');
+const profilePreview=document.getElementById('profilePreview');
+const profileNameEl=document.getElementById('profileName');
+const profileSubtitleEl=document.getElementById('profileSubtitle');
+const profileDialog=document.getElementById('profileDialog');
+const profileNameInput=document.getElementById('profileNameInput');
+const profileSubtitleInput=document.getElementById('profileSubtitleInput');
+const profilePhotoInput=document.getElementById('profilePhotoInput');
+let pendingProfilePhoto='';
+function initials(name){return (String(name||'A').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('')||'A').toUpperCase();}
+function paintAvatar(el,name,photo){
+  el.replaceChildren();
+  if(photo){const img=document.createElement('img');img.src=photo;img.alt='Profile photo';el.appendChild(img);}
+  else el.textContent=initials(name);
+}
+function renderProfile(){
+  profileNameEl.textContent=profileData.name;
+  profileSubtitleEl.textContent=profileData.subtitle;
+  paintAvatar(profileAvatar,profileData.name,profileData.photo);
+}
+function openProfileEditor(){
+  profileNameInput.value=profileData.name;
+  profileSubtitleInput.value=profileData.subtitle;
+  pendingProfilePhoto=profileData.photo||'';
+  paintAvatar(profilePreview,profileNameInput.value,pendingProfilePhoto);
+  profilePhotoInput.value='';
+  profileDialog.showModal();
+}
+document.getElementById('editProfileBtn').addEventListener('click',openProfileEditor);
+document.getElementById('profileCard').addEventListener('click',e=>{
+  if(e.target.closest('button')) return;
+  openProfileEditor();
+});
+document.getElementById('profileCard').addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();openProfileEditor();}
+});
+profileNameInput.addEventListener('input',()=>paintAvatar(profilePreview,profileNameInput.value,pendingProfilePhoto));
+profilePhotoInput.addEventListener('change',()=>{
+  const file=profilePhotoInput.files?.[0];
+  if(!file)return;
+  if(!file.type.startsWith('image/')){alert('Please choose an image file.');return;}
+  if(file.size>3*1024*1024){alert('Please choose an image smaller than 3 MB.');profilePhotoInput.value='';return;}
+  const reader=new FileReader();
+  reader.onload=()=>{pendingProfilePhoto=String(reader.result);paintAvatar(profilePreview,profileNameInput.value,pendingProfilePhoto);};
+  reader.readAsDataURL(file);
+});
+document.getElementById('removePhotoBtn').addEventListener('click',()=>{
+  pendingProfilePhoto='';profilePhotoInput.value='';paintAvatar(profilePreview,profileNameInput.value,'');
+});
+document.getElementById('cancelProfileBtn').addEventListener('click',()=>profileDialog.close());
+profileDialog.addEventListener('click',e=>{if(e.target===profileDialog)profileDialog.close();});
+document.getElementById('profileForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=profileNameInput.value.trim();
+  if(!name){profileNameInput.focus();return;}
+  profileData={name,subtitle:profileSubtitleInput.value.trim()||'Personal AI assistant',photo:pendingProfilePhoto};
+  try{localStorage.setItem('ahadAIProfile',JSON.stringify(profileData));}
+  catch(err){alert('Profile save nahi ho saka. Photo chhoti karke dobara try karein.');return;}
+  renderProfile();
+  profileDialog.close();
+});
+renderProfile();
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function inlineMarkdown(source){
+  let text=escapeHTML(source);
+  const code=[];
+  text=text.replace(/`([^`]+)`/g,(_,value)=>{const token=`@@CODE${code.length}@@`;code.push('<code>'+value+'</code>');return token;});
+  text=text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(_,label,url)=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+'</a>');
+  text=text.replace(/\*\*(.+?)\*\*|__(.+?)__/g,(_,a,b)=>'<strong>'+(a||b)+'</strong>');
+  text=text.replace(/~~(.+?)~~/g,'<del>$1</del>');
+  text=text.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,'$1<em>$2</em>');
+  text=text.replace(/(^|[^_])_([^_\n]+)_(?!_)/g,'$1<em>$2</em>');
+  text=text.replace(/(^|\s)(https?:\/\/[^\s<]+)/g,(_,prefix,url)=>prefix+'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+url+'</a>');
+  return text.replace(/@@CODE(\d+)@@/g,(_,i)=>code[Number(i)]||'');
+}
+function formatReply(raw){
+  const lines=String(raw??'').replace(/\r\n?/g,'\n').split('\n');
+  const out=[];let paragraph=[],listType=null,listItems=[],quote=[];
+  const flushParagraph=()=>{if(paragraph.length){out.push('<p>'+inlineMarkdown(paragraph.join(' '))+'</p>');paragraph=[];}};
+  const flushList=()=>{if(listItems.length){const tag=listType==='ol'?'ol':'ul';out.push('<'+tag+'>'+listItems.map(x=>'<li>'+inlineMarkdown(x)+'</li>').join('')+'</'+tag+'>');listItems=[];listType=null;}};
+  const flushQuote=()=>{if(quote.length){out.push('<blockquote>'+quote.map(x=>'<p>'+inlineMarkdown(x)+'</p>').join('')+'</blockquote>');quote=[];}};
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i];
+    const fence=line.match(/^\s*```\s*([\w+-]*)\s*$/);
+    if(fence){flushParagraph();flushList();flushQuote();const codeLines=[];i++;while(i<lines.length&&!/^\s*```\s*$/.test(lines[i])){codeLines.push(lines[i]);i++;}out.push('<pre><code>'+escapeHTML(codeLines.join('\n'))+'</code></pre>');continue;}
+    if(!line.trim()){flushParagraph();flushList();flushQuote();continue;}
+    if(/^\s*([-*_])\s*\1\s*\1[-*_\s]*$/.test(line)){flushParagraph();flushList();flushQuote();out.push('<hr>');continue;}
+    const heading=line.match(/^\s{0,3}(#{1,3})\s+(.+)$/);
+    if(heading){flushParagraph();flushList();flushQuote();const level=heading[1].length;out.push('<h'+level+'>'+inlineMarkdown(heading[2].replace(/\s+#+\s*$/,''))+'</h'+level+'>');continue;}
+    const quoteMatch=line.match(/^\s*>\s?(.*)$/);
+    if(quoteMatch){flushParagraph();flushList();quote.push(quoteMatch[1]);continue;}else flushQuote();
+    const ul=line.match(/^\s*[-*+]\s+(.+)$/),ol=line.match(/^\s*\d+[.)]\s+(.+)$/);
+    if(ul||ol){flushParagraph();const type=ol?'ol':'ul';if(listType&&listType!==type)flushList();listType=type;listItems.push((ul||ol)[1]);continue;}else flushList();
+    if(line.includes('|')&&i+1<lines.length&&/^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[i+1])){
+      flushParagraph();flushQuote();const cells=x=>x.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());const heads=cells(line);i+=2;let rows=[];while(i<lines.length&&lines[i].includes('|')&&lines[i].trim()){rows.push(cells(lines[i]));i++;}i--;out.push('<table><thead><tr>'+heads.map(c=>'<th>'+inlineMarkdown(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+heads.map((_,j)=>'<td>'+inlineMarkdown(r[j]||'')+'</td>').join('')+'</tr>').join('')+'</tbody></table>');continue;
+    }
+    paragraph.push(line.trim());
+  }
+  flushParagraph();flushList();flushQuote();return out.join('');
+}
+function addMessage(text,who,imageUrl=null){
+  const row=document.createElement('div');row.className='message '+who;
+  const av=document.createElement('div');av.className='msgavatar';av.textContent=who==='user'?'You':'A';
+  const wrap=document.createElement('div');wrap.style.maxWidth='calc(100% - 46px)';
+  const bubble=document.createElement('div');bubble.className='bubble';
+  if(who==='bot')bubble.innerHTML=formatReply(text);else bubble.textContent=text;
+  wrap.appendChild(bubble);
+  if(who==='bot'&&imageUrl){
+    const imageWrap=document.createElement('div');imageWrap.className='generated-image-wrap';
+    const image=document.createElement('img');image.className='generated-image';
+    image.src=imageUrl;image.alt='Image generated by Ahad AI';image.loading='lazy';
+    const download=document.createElement('a');download.className='image-download';
+    download.href=imageUrl;download.download='ahad-ai-generated.png';download.textContent='⬇ Download image';
+    imageWrap.append(image,download);wrap.appendChild(imageWrap);
+  }
+  if(who==='bot'){const tools=document.createElement('div');tools.className='tools';const copy=document.createElement('button');copy.className='toolbtn';copy.textContent='Copy response';copy.onclick=()=>navigator.clipboard?.writeText(text);const speak=document.createElement('button');speak.className='toolbtn';speak.textContent='🔊 Listen';speak.onclick=()=>speakReply(text);tools.append(copy,speak);wrap.appendChild(tools);}
+  row.append(av,wrap);chat.appendChild(row);chat.scrollTop=chat.scrollHeight;return row;
+}
+function showTyping(){const row=document.createElement('div');row.className='message bot';row.id='typing';row.innerHTML='<div class="msgavatar">A</div><div class="bubble typing"><span></span><span></span><span></span></div>';chat.appendChild(row);chat.scrollTop=chat.scrollHeight;}
+async function sendMessage(text){
+  text=(text||'').trim();if(!text||busy)return;
+  if(welcome)welcome.remove();
+  addMessage(text,'user');input.value='';input.style.height='auto';busy=true;sendBtn.disabled=true;showTyping();
+  try{
+    const response=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.detail||'Server error: '+response.status);
+    if(data.reply===undefined)throw new Error('Server response mein reply nahi mila.');
+    document.getElementById('typing')?.remove();addMessage(data.reply,'bot',data.image_url||null);if(voiceRepliesEnabled)speakReply(data.reply);
+  }catch(err){document.getElementById('typing')?.remove();addMessage('⚠️ '+err.message,'bot');}
+  finally{busy=false;sendBtn.disabled=false;input.focus();}
+}
+sendBtn.addEventListener('click',()=>sendMessage(input.value));
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage(input.value);}});
+input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,130)+'px';});
+document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>sendMessage(b.dataset.prompt)));
+document.getElementById('newChat').addEventListener('click',()=>{chat.innerHTML='';chat.appendChild(welcomeTemplate());input.value='';input.focus();});
+function welcomeTemplate(){const node=document.createElement('div');node.className='welcome';node.innerHTML=`<div class="stage"><div class="halo"></div><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><div class="sphere"></div><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div><div class="eyebrow">Your intelligent companion</div><h2>Ideas become <em>reality.</em></h2><p>Think bigger, explore deeper, and turn questions into possibilities. Ask Ahad AI anything — from research and code to everyday ideas.</p><div class="suggestions"><button class="suggestion" data-prompt="Explain a fascinating scientific discovery"><span class="sicon">✧</span><strong>Explore an idea</strong><small>Discover something fascinating</small></button><button class="suggestion" data-prompt="Help me build a Python project"><span class="sicon">⌘</span><strong>Build with code</strong><small>Plan, write and debug</small></button><button class="suggestion" data-prompt="Find the latest important news in Pakistan"><span class="sicon">◉</span><strong>Research the web</strong><small>Find recent information</small></button></div>`;node.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>sendMessage(b.dataset.prompt)));return node;}
+document.getElementById('menuBtn').addEventListener('click',()=>{const s=document.querySelector('.sidebar');s.style.display=s.style.display==='flex'?'none':'flex';s.style.position='absolute';s.style.zIndex='10';s.style.inset='8px auto 8px 8px';s.style.width='min(280px,85vw)';});
+</script>
+</body>
+</html>
