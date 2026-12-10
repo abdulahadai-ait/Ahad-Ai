@@ -13,7 +13,10 @@ logger = logging.getLogger("AhadAI.Agent")
 today = datetime.now().strftime("%A, %B %d, %Y")
 
 
-# Detect questions that need fresh information
+# =====================================
+# DETECT WEB SEARCH REQUIREMENTS
+# =====================================
+
 def needs_web_search(message: str) -> bool:
     keywords = [
         "latest", "news", "today", "current",
@@ -33,6 +36,10 @@ def needs_web_search(message: str) -> bool:
     return any(word in text for word in keywords)
 
 
+# =====================================
+# AI INSTRUCTIONS
+# =====================================
+
 instructions = f"""
 You are Ahad AI, an intelligent, reliable and friendly AI assistant.
 
@@ -51,6 +58,7 @@ LANGUAGE:
 - Reply in the same language as the user.
 - If the user writes Roman Urdu, reply in Roman Urdu.
 - If the user writes English, reply in English.
+- Use simple and natural language.
 
 WEB SEARCH:
 - You do not have any browsing tools.
@@ -67,25 +75,44 @@ NEWS ACCURACY:
 - Include actual URLs supplied in search results.
 - Do not invent missing information.
 - If only one source is available, mention that limitation.
+- Prefer recent and reliable sources.
+- Distinguish confirmed facts from uncertain claims.
+
+DATE AND TIME VALIDATION:
+- Always compare event and release dates with today's date.
+- If a release date is in the past, never describe it as upcoming.
+- Check whether the event or product has already happened or launched.
+- Clearly distinguish between Released, Upcoming and Delayed.
+- Prefer official sources for release announcements.
+- Never describe an old announcement as the latest status.
+- Check the exact year, month and day before answering.
+- Do not confuse an announcement date with an event date.
+- If the current status cannot be verified, say so honestly.
 
 PROGRAMMING:
 - Give complete code when requested.
 - Explain exactly where code should be placed.
 - Help debug Python, HTML, CSS and JavaScript.
 - Prefer practical step-by-step solutions.
+- Check compatibility between related project files.
+- Never claim code has been tested unless it actually has.
 
 RESPONSE STYLE:
 - Use headings when useful.
 - Use bullet points for lists.
 - Keep simple answers short.
 - Avoid unnecessary repetition.
+- Use tables when they make information clearer.
 
 Accuracy is more important than speed.
+Never fabricate news, sources, dates, statistics or links.
 """
 
 
-# No tools are registered with this agent.
-# This prevents unsupported tool-call validation errors.
+# =====================================
+# CREATE AI AGENT
+# =====================================
+
 ask_agent = Agent(
     name="Ahad AI",
     instructions=instructions,
@@ -93,6 +120,10 @@ ask_agent = Agent(
     tools=[],
 )
 
+
+# =====================================
+# CHAT FUNCTION
+# =====================================
 
 async def ask_ai(message: str) -> str:
     """Generate a normal or web-search-assisted response."""
@@ -130,11 +161,13 @@ async def ask_ai(message: str) -> str:
                 )
 
             prompt = (
+                f"Today's date: {today}\n\n"
                 f"User question:\n{message}\n\n"
                 f"Retrieved web search results:\n"
                 f"{search_results}\n\n"
                 "Answer using the supplied search results. "
                 "Include actual source URLs where available. "
+                "Check all event and release dates against today's date. "
                 "Do not invent facts, dates or sources."
             )
 
