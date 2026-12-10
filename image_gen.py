@@ -1,3 +1,4 @@
+
 import logging
 import os
 import re
@@ -14,7 +15,14 @@ load_dotenv(BASE_DIR / ".env")
 logger = logging.getLogger("AhadAI.ImageGeneration")
 
 STABILITY_ENDPOINT = "https://api.stability.ai/v2beta/stable-image/generate/core"
-GENERATED_DIR = BASE_DIR / "generated_images"
+
+# Vercel deployment uses writable temporary storage.
+# Local development continues to use the project folder.
+if os.getenv("VERCEL"):
+    GENERATED_DIR = Path("/tmp") / "generated_images"
+else:
+    GENERATED_DIR = BASE_DIR / "generated_images"
+
 GENERATED_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -28,9 +36,6 @@ class GeneratedImage:
     prompt: str
 
 
-# Image generation is triggered only when the message contains an image-making
-# command. Ordinary chat messages continue to the existing Groq agent.
-
 _IMAGE_WORDS = (
     r"(?:image|images|img|imgs|picture|pictures|pic|pics|"
     r"photo|photos|photograph|artwork|illustration|wallpaper|"
@@ -38,6 +43,7 @@ _IMAGE_WORDS = (
 )
 
 _ENGLISH_ACTION = r"(?:generate|create|make|draw|paint|render|design|illustrate)"
+
 _ROMAN_ACTION = (
     r"(?:bana(?:\s*(?:do|dijiye)|o|ye)?|bna(?:\s*(?:do|dijiye)|o)?|"
     r"tayyar\s+kar(?:o|do)?|create\s+kar(?:o|do)?|بناؤ|بناو|بنائیں|بنا\s*دو)"
@@ -54,7 +60,6 @@ def is_image_generation_request(message: str) -> bool:
         rf"\b{_IMAGE_WORDS}\b.{{0,120}}\b{_ENGLISH_ACTION}\b",
         rf"\b{_IMAGE_WORDS}\b.{{0,160}}\b{_ROMAN_ACTION}\b",
         rf"\b{_ROMAN_ACTION}\b.{{0,160}}\b{_IMAGE_WORDS}\b",
-        # Common direct requests such as "draw a lion" or "paint a landscape".
         r"\b(?:draw|paint|illustrate|render)\b.{1,120}",
     ]
     return any(re.search(pattern, text, flags=re.IGNORECASE) for pattern in patterns)
@@ -78,6 +83,7 @@ async def generate_image(prompt: str) -> GeneratedImage:
         "Authorization": f"Bearer {api_key}",
         "Accept": "image/*",
     }
+
     form_data = {
         "prompt": (None, prompt),
         "aspect_ratio": (None, "1:1"),
@@ -85,7 +91,9 @@ async def generate_image(prompt: str) -> GeneratedImage:
     }
 
     try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(120.0, connect=20.0)) as client:
+        async with httpx.AsyncClient(
+            timeout=httpx.Timeout(120.0, connect=20.0)
+        ) as client:
             response = await client.post(
                 STABILITY_ENDPOINT,
                 headers=headers,
@@ -94,6 +102,7 @@ async def generate_image(prompt: str) -> GeneratedImage:
 
         if response.status_code != 200:
             detail = response.text[:1200]
+
             if response.status_code == 401:
                 detail = "Stability AI API key invalid hai (401 Unauthorized)."
             elif response.status_code == 402:
@@ -102,10 +111,14 @@ async def generate_image(prompt: str) -> GeneratedImage:
                 detail = "Stability AI ne is prompt ko content policy ke tehat block kiya (403)."
             elif response.status_code == 429:
                 detail = "Stability AI rate limit reached. Thori dair baad dobara try karein."
-            raise ImageGenerationError(f"Stability AI error {response.status_code}: {detail}")
+
+            raise ImageGenerationError(
+                f"Stability AI error {response.status_code}: {detail}"
+            )
 
         content_type = response.headers.get("content-type", "").lower()
         image_bytes = response.content
+
         if not content_type.startswith("image/") or not image_bytes:
             raise ImageGenerationError(
                 "Stability AI se valid image response nahi mili. Dobara try karein."
@@ -116,6 +129,7 @@ async def generate_image(prompt: str) -> GeneratedImage:
         output_path.write_bytes(image_bytes)
 
         logger.info("Image generated successfully: %s", filename)
+
         return GeneratedImage(filename=filename, prompt=prompt)
 
     except httpx.TimeoutException as exc:
@@ -123,6 +137,7 @@ async def generate_image(prompt: str) -> GeneratedImage:
         raise ImageGenerationError(
             "Image generation mein timeout ho gaya. Dobara try karein."
         ) from exc
+
     except httpx.HTTPError as exc:
         logger.exception("Stability AI network error")
         raise ImageGenerationError(
