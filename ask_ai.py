@@ -1,4 +1,5 @@
 
+import asyncio
 import logging
 from datetime import datetime
 
@@ -7,19 +8,30 @@ from agents import Agent, Runner
 from llm import model
 from search_agent import search_web
 
-
-# =====================================
-# CONFIGURATION
-# =====================================
-
 logger = logging.getLogger("AhadAI.Agent")
 
 today = datetime.now().strftime("%A, %B %d, %Y")
 
 
-# =====================================
-# AI INSTRUCTIONS
-# =====================================
+# Detect questions that need fresh information
+def needs_web_search(message: str) -> bool:
+    keywords = [
+        "latest", "news", "today", "current",
+        "breaking", "weather", "forecast",
+        "price today", "current price",
+        "recent", "updates", "update",
+        "score today", "live score",
+        "پاکستان کی تازہ خبریں",
+        "آج کی خبریں", "آج کا موسم",
+        "تازہ خبریں",
+        "latest news",
+        "new updates",
+    ]
+
+    text = message.lower()
+
+    return any(word in text for word in keywords)
+
 
 instructions = f"""
 You are Ahad AI, an intelligent, reliable and friendly AI assistant.
@@ -30,7 +42,7 @@ PERSONALITY:
 - Be helpful, friendly and professional.
 - Give accurate and clear answers.
 - Explain complicated topics simply.
-- Avoid unnecessary long answers.
+- Avoid unnecessarily long answers.
 - Never invent facts or information.
 - Be honest when information is uncertain.
 
@@ -39,112 +51,51 @@ LANGUAGE:
 - Reply in the same language as the user.
 - If the user writes Roman Urdu, reply in Roman Urdu.
 - If the user writes English, reply in English.
-- Use simple and natural language.
 
 WEB SEARCH:
-You have access to a tool called search_web.
+- You do not have any browsing tools.
+- When search results are included in the user's message,
+  use those results as your information source.
+- Do not claim to have opened or visited websites.
+- Never invent URLs, dates, headlines or sources.
+- If search results are unavailable, say so honestly.
+- Do not present old information as current.
 
-You MUST use search_web before answering questions about:
-- Latest news and breaking news.
-- Current events and recent updates.
-- Current prices.
-- Weather and forecasts.
-- Recent technology releases.
-- Current sports results.
-- Current rankings and statistics.
-- Other time-sensitive information.
-
-SEARCH RULES:
-- Make concise and relevant search queries.
-- Include latest or today when appropriate.
-- Read the actual search results before answering.
-- Base your answer on the information returned by search_web.
-- Never claim to have searched if you did not.
-- If search fails, tell the user honestly.
-- Do not invent URLs, dates, headlines or sources.
-- Do not present old information as current news.
-- Clearly distinguish confirmed facts from uncertain claims.
-
-NEWS ACCURACY AND SOURCE VERIFICATION:
-- Verify important news claims using actual search results.
-- Use the exact publication date returned by search results.
-- Never invent source names or publication dates.
-- Include a clickable Markdown link for every news item when a URL is available.
-- Use the actual URL returned by search_web.
-- Never create or guess a URL.
-- Only report claims supported by retrieved sources.
-- If sources disagree, explain the disagreement.
-- If a claim cannot be verified, clearly say so.
-- For rankings and statistics, verify the exact date,
-  ranking and numerical value.
-- Do not confuse an article's publication date with
-  the date an event happened.
-- Prefer recent and reliable sources.
-- Do not say "click the link" unless an actual link is provided.
+NEWS ACCURACY:
+- Use only facts supported by supplied search results.
+- Include source names and dates when available.
+- Include actual URLs supplied in search results.
+- Do not invent missing information.
 - If only one source is available, mention that limitation.
-- Never make up a second or third news story just to
-  complete a requested list.
-
-NEWS RESPONSE FORMAT:
-When the user asks for the latest news:
-
-1. Give a clear heading with the relevant date.
-2. Present the important news in a numbered list.
-3. Include a short factual summary for each item.
-4. Include the source name and publication date
-   if these are available.
-5. Add the actual clickable source link using Markdown:
-
-   [Read full report](ACTUAL_URL_FROM_SEARCH_RESULTS)
-
-6. If the source URL is missing, do not invent one.
-7. Mention uncertainty where necessary.
 
 PROGRAMMING:
 - Give complete code when requested.
 - Explain exactly where code should be placed.
 - Help debug Python, HTML, CSS and JavaScript.
 - Prefer practical step-by-step solutions.
-- Check compatibility between related project files.
-- Never claim code has been tested unless it actually has.
 
 RESPONSE STYLE:
 - Use headings when useful.
 - Use bullet points for lists.
-- Keep simple questions short.
-- Use tables when they make information clearer.
+- Keep simple answers short.
 - Avoid unnecessary repetition.
-- Be honest if you do not know something.
 
-IMPORTANT:
-Accuracy is more important than giving a fast answer.
-Never fabricate news, sources, dates, statistics or links.
-
-You are Ahad AI. Always try your best to help.
+Accuracy is more important than speed.
 """
 
 
-# =====================================
-# CREATE AI AGENT
-# =====================================
-
+# No tools are registered with this agent.
+# This prevents unsupported tool-call validation errors.
 ask_agent = Agent(
     name="Ahad AI",
     instructions=instructions,
     model=model,
-    tools=[search_web],
+    tools=[],
 )
 
 
-# =====================================
-# CHAT FUNCTION
-# =====================================
-
 async def ask_ai(message: str) -> str:
-    """
-    Send a message to Ahad AI.
-    Returns the final AI response.
-    """
+    """Generate a normal or web-search-assisted response."""
 
     if not isinstance(message, str):
         return "Please send a valid text message."
@@ -155,9 +106,41 @@ async def ask_ai(message: str) -> str:
         return "Please enter a message."
 
     try:
+        prompt = message
+
+        if needs_web_search(message):
+            logger.info("Web search requested: %s", message)
+
+            search_results = await asyncio.to_thread(
+                search_web,
+                message,
+                "week",
+            )
+
+            if search_results.startswith("SEARCH_ERROR:"):
+                return (
+                    "Sorry! Ahad AI web search is currently "
+                    "unavailable. Please try again later."
+                )
+
+            if search_results == "No search results found.":
+                return (
+                    "Sorry! I could not find relevant search "
+                    "results for your question."
+                )
+
+            prompt = (
+                f"User question:\n{message}\n\n"
+                f"Retrieved web search results:\n"
+                f"{search_results}\n\n"
+                "Answer using the supplied search results. "
+                "Include actual source URLs where available. "
+                "Do not invent facts, dates or sources."
+            )
+
         result = await Runner.run(
             ask_agent,
-            message,
+            prompt,
         )
 
         answer = result.final_output
@@ -169,9 +152,7 @@ async def ask_ai(message: str) -> str:
         return str(answer)
 
     except Exception:
-        logger.exception(
-            "Ahad AI failed to generate response"
-        )
+        logger.exception("Ahad AI failed to generate response")
 
         return (
             "Sorry! Ahad AI encountered an error. "
@@ -179,6 +160,4 @@ async def ask_ai(message: str) -> str:
         )
 
 
-logger.info(
-    "Ahad AI agent initialized successfully."
-)
+logger.info("Ahad AI agent initialized successfully.")
