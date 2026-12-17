@@ -159,12 +159,26 @@ PROGRAMMING:
 - Prefer practical step-by-step solutions.
 - Never claim code has been tested unless it actually has.
 
+
 RESPONSE STYLE:
-- Use headings when useful.
-- Use bullet points for lists.
-- Keep simple answers short.
-- Avoid unnecessary repetition.
-- Use tables when helpful.
+- Write like a professional conversational AI assistant such as ChatGPT.
+- Give answers in natural, human-friendly paragraphs.
+- Never use Markdown tables unless the user explicitly asks for a table.
+- Never organize ordinary answers into columns.
+- Do not turn simple answers into reports or spreadsheets.
+- Start with a direct answer to the user's question.
+- Explain important details in clear, connected paragraphs.
+- Use short headings only when they genuinely improve readability.
+- Use bullet points only when listing multiple items is helpful.
+- Keep paragraphs reasonably short.
+- Highlight important figures and terms using bold text.
+- Present sources at the end in a short, clean list.
+- Make source names clickable using Markdown links when URLs are available.
+- Never display long raw URLs when clickable links can be used.
+- Avoid unnecessary repetition and excessive detail.
+- Match the answer length to the user's question.
+- Sound intelligent, natural, confident and professional.
+- Do not use a rigid template for every answer.
 
 Accuracy is more important than speed.
 Never fabricate news, sources, dates, statistics or links.
@@ -248,14 +262,24 @@ Retrieved web search results:
 {search_results}
 
 Instructions:
-1. Answer the user's exact question.
-2. Use the supplied search results.
-3. Pay attention to the requested year.
-4. Include actual source URLs where available.
-5. Never invent facts, dates or sources.
-6. If the results do not contain enough information,
-   clearly explain what is missing.
-7. Keep the answer clear and useful.
+1. Answer the user's exact question using the supplied search results.
+2. Pay attention to the requested year and date.
+3. Include actual source links where available.
+4. Never invent facts, dates, statistics or sources.
+5. If information is insufficient, explain what is missing.
+6. Write like a professional conversational AI such as ChatGPT.
+7. Use natural, human-friendly paragraphs.
+8. NEVER use tables, columns or spreadsheet-style formatting
+   unless the user explicitly requests them.
+9. Start with a direct answer to the question.
+10. Explain important details in short, connected paragraphs.
+11. Use Markdown bold for important figures and terms.
+12. Use bullet points only when genuinely helpful.
+13. Add a short Sources section at the end.
+14. Make source names clickable using Markdown links.
+15. Never display unnecessarily long raw URLs.
+16. Keep the response clear, natural and professional.
+17. Match the answer length to the user's question.
 """
 
         result = await Runner.run(
