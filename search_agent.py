@@ -5,8 +5,8 @@ from ddgs import DDGS
 logger = logging.getLogger("AhadAI.Search")
 
 
-def search_web(query: str, freshness: str = "week") -> str:
-    """Search DuckDuckGo for web pages or recent news."""
+def search_web(query: str, freshness: str = "all") -> str:
+    """Search DuckDuckGo for current or historical information."""
 
     query = query.strip()
 
@@ -21,12 +21,12 @@ def search_web(query: str, freshness: str = "week") -> str:
     }
 
     freshness = freshness.lower().strip()
-    timelimit = timelimit_map.get(freshness, "w")
+    timelimit = timelimit_map.get(freshness)
 
     news_words = [
-        "news", "latest", "today", "current",
-        "breaking", "update", "updates",
-        "اخبار", "تازہ خبریں",
+        "news", "latest news", "breaking news",
+        "headlines", "اخبار", "تازہ خبریں",
+        "آج کی خبریں",
     ]
 
     is_news = any(
@@ -34,14 +34,14 @@ def search_web(query: str, freshness: str = "week") -> str:
     )
 
     try:
-        with DDGS(timeout=15) as ddgs:
+        with DDGS(timeout=20) as ddgs:
 
             if is_news:
                 results = list(
                     ddgs.news(
                         query,
                         timelimit=timelimit,
-                        max_results=5,
+                        max_results=6,
                     )
                 )
             else:
@@ -49,13 +49,17 @@ def search_web(query: str, freshness: str = "week") -> str:
                     ddgs.text(
                         query,
                         timelimit=timelimit,
-                        max_results=5,
+                        max_results=6,
                     )
                 )
 
-            if not results:
+            # Fallback search without date restriction
+            if not results and timelimit is not None:
                 results = list(
-                    ddgs.text(query, max_results=5)
+                    ddgs.text(
+                        query,
+                        max_results=6,
+                    )
                 )
 
         if not results:
@@ -65,12 +69,19 @@ def search_web(query: str, freshness: str = "week") -> str:
 
         for item in results:
             title = item.get("title") or "No title"
-            url = item.get("url") or item.get("href") or "No link"
+
+            url = (
+                item.get("url")
+                or item.get("href")
+                or "No link"
+            )
+
             description = (
                 item.get("body")
                 or item.get("snippet")
                 or "No description"
             )
+
             date = item.get("date") or "Unknown"
             source = item.get("source") or "Unknown"
 
@@ -86,4 +97,7 @@ def search_web(query: str, freshness: str = "week") -> str:
 
     except Exception:
         logger.exception("DuckDuckGo search failed")
-        return "SEARCH_ERROR: Web search is currently unavailable."
+
+        return (
+            "SEARCH_ERROR: Web search is currently unavailable."
+        )

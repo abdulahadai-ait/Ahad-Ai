@@ -1,6 +1,7 @@
 
 import asyncio
 import logging
+import re
 from datetime import datetime
 
 from agents import Agent, Runner
@@ -18,22 +19,87 @@ today = datetime.now().strftime("%A, %B %d, %Y")
 # =====================================
 
 def needs_web_search(message: str) -> bool:
+
+    text = message.lower()
+
     keywords = [
+        # Current information
         "latest", "news", "today", "current",
         "breaking", "weather", "forecast",
         "price today", "current price",
         "recent", "updates", "update",
-        "score today", "live score",
+        "live score", "score today",
+
+        # Economics and statistics
+        "gdp", "inflation", "economy",
+        "economic growth", "population",
+        "statistics", "statistic",
+        "unemployment", "exchange rate",
+        "interest rate", "trade data",
+
+        # Historical information
+        "before war", "after war",
+        "historical data", "historical",
+        "in 2025", "in 2024", "in 2023",
+        "in 2022", "in 2021",
+        "2025", "2024", "2023",
+
+        # Technology and developments
+        "released", "release date",
+        "launched", "version",
+        "announcement", "new model",
+
+        # Urdu and Roman Urdu
         "پاکستان کی تازہ خبریں",
-        "آج کی خبریں", "آج کا موسم",
+        "آج کی خبریں",
+        "آج کا موسم",
         "تازہ خبریں",
+        "mausam",
+        "aaj ki khabar",
         "latest news",
         "new updates",
     ]
 
+    if any(word in text for word in keywords):
+        return True
+
+    # Questions asking for factual information
+    factual_patterns = [
+        r"\bwhat is the gdp\b",
+        r"\bhow much is the gdp\b",
+        r"\bpopulation of\b",
+        r"\bprice of\b",
+        r"\bwho is the current\b",
+        r"\bwhen was .* released\b",
+        r"\bstatistics of\b",
+    ]
+
+    return any(
+        re.search(pattern, text)
+        for pattern in factual_patterns
+    )
+
+
+# =====================================
+# SEARCH FRESHNESS
+# =====================================
+
+def get_search_freshness(message: str) -> str:
+
     text = message.lower()
 
-    return any(word in text for word in keywords)
+    recent_words = [
+        "latest", "today", "current",
+        "breaking", "recent", "live",
+        "this week", "this month",
+        "news", "updates",
+    ]
+
+    if any(word in text for word in recent_words):
+        return "week"
+
+    # Historical data should not be restricted to recent results.
+    return "all"
 
 
 # =====================================
@@ -61,40 +127,36 @@ LANGUAGE:
 - Use simple and natural language.
 
 WEB SEARCH:
-- You do not have any browsing tools.
-- When search results are included in the user's message,
-  use those results as your information source.
-- Do not claim to have opened or visited websites.
-- Never invent URLs, dates, headlines or sources.
+- Search results may be supplied in your prompt.
+- Use supplied search results for factual and current answers.
+- Do not claim to have opened websites yourself.
+- Never invent URLs, dates, statistics or sources.
 - If search results are unavailable, say so honestly.
 - Do not present old information as current.
 
-NEWS ACCURACY:
-- Use only facts supported by supplied search results.
-- Include source names and dates when available.
-- Include actual URLs supplied in search results.
-- Do not invent missing information.
-- If only one source is available, mention that limitation.
-- Prefer recent and reliable sources.
+SOURCE ACCURACY:
+- Use facts supported by the supplied search results.
+- Include source names and actual URLs when available.
 - Distinguish confirmed facts from uncertain claims.
+- For historical questions, use information relevant to
+  the exact year requested.
+- Do not confuse nominal GDP with GDP adjusted for PPP.
+- If the user asks about GDP, mention which measure is
+  being discussed when the source makes it clear.
+- If sources disagree, explain the difference.
 
-DATE AND TIME VALIDATION:
-- Always compare event and release dates with today's date.
-- If a release date is in the past, never describe it as upcoming.
-- Check whether the event or product has already happened or launched.
-- Clearly distinguish between Released, Upcoming and Delayed.
-- Prefer official sources for release announcements.
-- Never describe an old announcement as the latest status.
-- Check the exact year, month and day before answering.
-- Do not confuse an announcement date with an event date.
-- If the current status cannot be verified, say so honestly.
+DATE VALIDATION:
+- Today's date is {today}.
+- Check event and release dates carefully.
+- Distinguish announcement dates from event dates.
+- Never describe a past event as upcoming.
+- If current status cannot be verified, say so honestly.
 
 PROGRAMMING:
 - Give complete code when requested.
 - Explain exactly where code should be placed.
 - Help debug Python, HTML, CSS and JavaScript.
 - Prefer practical step-by-step solutions.
-- Check compatibility between related project files.
 - Never claim code has been tested unless it actually has.
 
 RESPONSE STYLE:
@@ -102,7 +164,7 @@ RESPONSE STYLE:
 - Use bullet points for lists.
 - Keep simple answers short.
 - Avoid unnecessary repetition.
-- Use tables when they make information clearer.
+- Use tables when helpful.
 
 Accuracy is more important than speed.
 Never fabricate news, sources, dates, statistics or links.
@@ -126,7 +188,6 @@ ask_agent = Agent(
 # =====================================
 
 async def ask_ai(message: str) -> str:
-    """Generate a normal or web-search-assisted response."""
 
     if not isinstance(message, str):
         return "Please send a valid text message."
@@ -137,18 +198,35 @@ async def ask_ai(message: str) -> str:
         return "Please enter a message."
 
     try:
+
         prompt = message
 
         if needs_web_search(message):
-            logger.info("Web search requested: %s", message)
+
+            logger.info(
+                "Web search requested: %s",
+                message,
+            )
+
+            freshness = get_search_freshness(message)
+
+            logger.info(
+                "Search freshness: %s",
+                freshness,
+            )
 
             search_results = await asyncio.to_thread(
                 search_web,
                 message,
-                "week",
+                freshness,
             )
 
             if search_results.startswith("SEARCH_ERROR:"):
+                logger.error(
+                    "Search failed: %s",
+                    search_results,
+                )
+
                 return (
                     "Sorry! Ahad AI web search is currently "
                     "unavailable. Please try again later."
@@ -160,16 +238,25 @@ async def ask_ai(message: str) -> str:
                     "results for your question."
                 )
 
-            prompt = (
-                f"Today's date: {today}\n\n"
-                f"User question:\n{message}\n\n"
-                f"Retrieved web search results:\n"
-                f"{search_results}\n\n"
-                "Answer using the supplied search results. "
-                "Include actual source URLs where available. "
-                "Check all event and release dates against today's date. "
-                "Do not invent facts, dates or sources."
-            )
+            prompt = f"""
+Today's date: {today}
+
+User question:
+{message}
+
+Retrieved web search results:
+{search_results}
+
+Instructions:
+1. Answer the user's exact question.
+2. Use the supplied search results.
+3. Pay attention to the requested year.
+4. Include actual source URLs where available.
+5. Never invent facts, dates or sources.
+6. If the results do not contain enough information,
+   clearly explain what is missing.
+7. Keep the answer clear and useful.
+"""
 
         result = await Runner.run(
             ask_agent,
@@ -179,13 +266,19 @@ async def ask_ai(message: str) -> str:
         answer = result.final_output
 
         if not answer:
-            logger.warning("AI returned an empty response.")
+            logger.warning(
+                "AI returned an empty response."
+            )
+
             return "Sorry, I could not generate a response."
 
         return str(answer)
 
     except Exception:
-        logger.exception("Ahad AI failed to generate response")
+
+        logger.exception(
+            "Ahad AI failed to generate response"
+        )
 
         return (
             "Sorry! Ahad AI encountered an error. "
@@ -193,4 +286,6 @@ async def ask_ai(message: str) -> str:
         )
 
 
-logger.info("Ahad AI agent initialized successfully.")
+logger.info(
+    "Ahad AI agent initialized successfully."
+)
